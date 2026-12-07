@@ -1,0 +1,31 @@
+{
+  "boss_config": [
+    {
+      "debugger": 1,
+      "wait_time": 5,
+      "keywords": "[]",
+      "city_code": "",
+      "industry": "[]",
+      "job_type": "不限",
+      "experience": "[]",
+      "degree": "[]",
+      "salary": "[]",
+      "scale": "[]",
+      "stage": "[]",
+      "say_hi": "您好，我对这个岗位感兴趣，希望进一步了解。",
+      "expected_salary_min": 0,
+      "expected_salary_max": 0,
+      "enable_ai": 0,
+      "send_img_resume": 0,
+      "filter_dead_hr": 0,
+      "dead_status": "[]",
+      "allow_repeat_chat": 0,
+      "repeat_chat_messages": null
+    }
+  ],
+  "liepin_config": [],
+  "job51_config": [],
+  "zhilian_config": [],
+  "ai": [],
+  "boss_blacklist": []
+}
