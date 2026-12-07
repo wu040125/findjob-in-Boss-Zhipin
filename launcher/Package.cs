@@ -8,7 +8,7 @@ using System.Web.Script.Serialization;
 using System.Collections.Generic;
 
 internal static class Package {
-    public const string Version="2.2.0";
+    public const string Version="2.2.1";
     public static readonly string Home=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"BossJobAssistant");
     public static string Assets=Path.Combine(Home,"app",Version);
     public static string Data=Path.Combine(Home,"data");

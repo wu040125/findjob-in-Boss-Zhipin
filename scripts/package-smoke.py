@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime,timedelta,timezone
 import json
 import os
+import re
 from pathlib import Path
 import socket
 import sqlite3
@@ -53,7 +54,23 @@ def main():
     process=None;log=None
     try:
         process,log=boot(3)
-        assert api('/api/app/status')[1]['version']=='2.2.0'
+        assert api('/api/app/status')[1]['version']=='2.2.1'
+        # 必须从不含源码目录的实际EXE启动，验证页面和它引用的JS/CSS。
+        assets_in_page=set()
+        for path in ['/boss/','/boss','/boss.html','/index.html','/']:
+            with urlopen(url+path,timeout=5) as response:
+                assert response.status==200 and 'text/html' in response.headers.get('Content-Type','')
+                html=response.read().decode('utf-8');assert 'BOSS' in html and 'Whitelabel' not in html
+                assets_in_page.update(re.findall(r'(?:src|href)="([^"?#]+\.(?:js|css))',html))
+        assert assets_in_page,'Frontend assets missing from page'
+        for asset in assets_in_page:
+            assert asset.startswith('/_next/'),asset
+            with urlopen(url+asset,timeout=5) as response:
+                kind=response.headers.get_content_type()
+                assert response.status==200 and len(response.read())>0
+                assert kind=='text/css' if asset.endswith('.css') else 'javascript' in kind
+        assert api('/_next/missing.js')[0]==404
+        assert api('/api/nonexistent')[0]==404
         state=api('/api/boss/workbench')[1]
         assert state['settings']=={'mode':'SEARCH_ONLY','requirementsConfirmed':False}
         assert state['quota']['limit']==3 and state['quota']['used']==0
@@ -79,7 +96,7 @@ def main():
         with sqlite3.connect(data/'db/getjobs.db') as db:assert db.execute('pragma integrity_check').fetchone()[0]=='ok'
         token=(data/'.local-runtime/launcher-token').read_text().strip();assert api('/api/app/shutdown','POST',token=token)[0]==202
         assert process.wait(timeout=15)==0
-        print('PACKAGE_SMOKE_OK extraction=true blank_data=true editable_limit=true restart_persistence=true no_browser=true')
+        print('PACKAGE_SMOKE_OK frontend_pages=true frontend_assets=true missing_paths_404=true extraction=true blank_data=true editable_limit=true restart_persistence=true no_browser=true')
         print('Test artifacts: '+str(root))
     finally:
         if process is not None and process.poll() is None:process.terminate();process.wait(timeout=10)

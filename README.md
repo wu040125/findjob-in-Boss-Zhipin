@@ -4,7 +4,7 @@
 
 ## 使用
 
-1. 从本仓库 Releases 下载 `BossJobAssistant-2.2.0-win-x64.exe`，双击启动。首次准备运行环境需要一些时间，无需另装 Java、Node 或 Gradle。需要 Windows 10/11 x64、.NET Framework 4.8 和已安装的 Google Chrome。
+1. 从本仓库 Releases 下载 `BossJobAssistant-2.2.1-win-x64.exe`，双击启动。首次准备运行环境需要一些时间，无需另装 Java、Node 或 Gradle。需要 Windows 10/11 x64、.NET Framework 4.8 和已安装的 Google Chrome。
 2. 启动器中可调整“本地每日上限”（默认120），点击保存、开启程序、打开工作台。修改上限不会清空已用次数；低于当天已用次数时剩余为0。这是本地自动化预算，不能改变平台实际限制。
 3. 点击“检查登录”。复用本机登录资料；需要登录或验证时由你完成，正常后窗口自动最小化。
 4. 填写自己的关键词、城市、薪资和排除条件，保存并确认。初次安装不预填任何人的求职经历或条件。
@@ -46,12 +46,12 @@ node scripts/copy-dist.mjs
 cd ..
 .\gradlew.bat test bootJar installPatchrightDriver
 .\scripts\build-windows.ps1 -JavaHome $env:JAVA_HOME -NodePath (Get-Command node.exe).Source
-python scripts/privacy-check.py --jar build/libs/get_jobs-2.2.0.jar --payload artifacts/payload-2.2.0.zip
+python scripts/privacy-check.py --jar build/libs/get_jobs-2.2.1.jar --payload artifacts/payload-2.2.1.zip
 ```
 
 产物在 `release/`，含EXE和SHA-256文件。发布文件由维护者手动上传到Release；不要把EXE或运行数据提交到Git。打包使用Node旁的LICENSE及JDK的legal目录，保留原始第三方声明。
 
-也可传入 `-RuntimeHome 路径`，直接使用已经下载并核对SHA-256的Windows Java 21运行环境（本版为Eclipse Temurin），替代本机JDK的jlink步骤。无界面包验收：`python scripts/package-smoke.py release/BossJobAssistant-2.2.0-win-x64.exe`，只在全新临时目录测试，不登录或投递。
+也可传入 `-RuntimeHome 路径`，直接使用已经下载并核对SHA-256的Windows Java 21运行环境（本版为Eclipse Temurin），替代本机JDK的jlink步骤。无界面包验收：`python scripts/package-smoke.py release/BossJobAssistant-2.2.1-win-x64.exe`，只在全新临时目录测试，不登录或投递。
 
 开发启动：`.\gradlew.bat bootRun`。首次自动创建空白数据库；不需要从别人的安装复制数据库。修改本地上限只允许本机启动器令牌接口，并在任务空闲时执行。
 
