@@ -4,20 +4,21 @@
 
 ## 使用
 
-1. 从本仓库 Releases 下载 `BossJobAssistant-2.2.1-win-x64.exe`，双击启动。首次准备运行环境需要一些时间，无需另装 Java、Node 或 Gradle。需要 Windows 10/11 x64、.NET Framework 4.8 和已安装的 Google Chrome。
+1. 从本仓库 Releases 下载 `BossJobAssistant-2.2.2-win-x64.exe`，双击启动。首次准备运行环境需要一些时间，无需另装 Java、Node 或 Gradle。需要 Windows 10/11 x64、.NET Framework 4.8 和已安装的 Google Chrome。
 2. 启动器中可调整“本地每日上限”（默认120），点击保存、开启程序、打开工作台。修改上限不会清空已用次数；低于当天已用次数时剩余为0。这是本地自动化预算，不能改变平台实际限制。
 3. 点击“检查登录”。复用本机登录资料；需要登录或验证时由你完成，正常后窗口自动最小化。
 4. 填写自己的关键词、城市、薪资和排除条件，保存并确认。初次安装不预填任何人的求职经历或条件。
 5. 选择只搜索、搜索并投递、投递本地岗位。后两种模式会联系招聘者，确认条件后由你开始。停止会等待任务线程退出；手动关闭任务浏览器也结束本轮。
 6. 通过启动器关闭程序；只关闭网页不会结束后台服务。
 
-本地工作台：`http://127.0.0.1:9527/boss/`。若仍开着旧版，请先通过旧启动器关闭它，再开启新版，避免端口冲突。新版使用独立的空白数据目录，不自动导入旧版账号或岗位库。
+本地工作台：`http://127.0.0.1:9527/boss/`。若仍开着旧版，请先通过旧启动器关闭它，再开启新版，避免端口冲突。同一软件升级会复用本机data目录；首次使用通用版时不自动导入原个人版账号或岗位库。
 
 ## 岗位与状态
 
 - 只搜索：保存本轮岗位与链接，不联系招聘者，不消耗投递额度。
 - 搜索并投递：只投递本轮符合条件的搜索命中。
 - 投递本地：不继续搜索，打开当前详情复核条件后处理本地队列。
+- 独立详情页可直接返回HTML，不要求一定出现详情JSON请求。薪资、城市、经验、学历和公司字段按当前页面复核；页面不展示职位类型时，仅同一组搜索条件的采集依据可补足这一字段。条件修改后依据不一致、资料不足或已不符合条件的岗位会跳过，请先按新条件搜索。
 - 列表状态为待投递、已投递、已跳过、需核实；原因随记录展示。可能已经发送但缺少明确回执的岗位不自动重发。
 - 岗位ID、招聘人ID及独立联系历史防重。删除库存明细仍保留联系历史及每日额度；重新搜到时恢复对应结果。直接删除全部数据库会丢失这些历史。
 - “查看岗位”复用工具的登录上下文，重复查看复用专用标签；任务结束后再查看或清理。
@@ -46,12 +47,12 @@ node scripts/copy-dist.mjs
 cd ..
 .\gradlew.bat test bootJar installPatchrightDriver
 .\scripts\build-windows.ps1 -JavaHome $env:JAVA_HOME -NodePath (Get-Command node.exe).Source
-python scripts/privacy-check.py --jar build/libs/get_jobs-2.2.1.jar --payload artifacts/payload-2.2.1.zip
+python scripts/privacy-check.py --jar build/libs/get_jobs-2.2.2.jar --payload artifacts/payload-2.2.2.zip
 ```
 
 产物在 `release/`，含EXE和SHA-256文件。发布文件由维护者手动上传到Release；不要把EXE或运行数据提交到Git。打包使用Node旁的LICENSE及JDK的legal目录，保留原始第三方声明。
 
-也可传入 `-RuntimeHome 路径`，直接使用已经下载并核对SHA-256的Windows Java 21运行环境（本版为Eclipse Temurin），替代本机JDK的jlink步骤。无界面包验收：`python scripts/package-smoke.py release/BossJobAssistant-2.2.1-win-x64.exe`，只在全新临时目录测试，不登录或投递。
+也可传入 `-RuntimeHome 路径`，直接使用已经下载并核对SHA-256的Windows Java 21运行环境（本版为Eclipse Temurin），替代本机JDK的jlink步骤。无界面包验收：`python scripts/package-smoke.py release/BossJobAssistant-2.2.2-win-x64.exe`，只在全新临时目录测试，不登录或投递。
 
 开发启动：`.\gradlew.bat bootRun`。首次自动创建空白数据库；不需要从别人的安装复制数据库。修改本地上限只允许本机启动器令牌接口，并在任务空闲时执行。
 

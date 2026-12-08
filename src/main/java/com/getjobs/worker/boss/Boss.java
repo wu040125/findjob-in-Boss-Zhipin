@@ -1154,13 +1154,13 @@ public class Boss {
             var navigateOptions = new Page.NavigateOptions().setTimeout(15_000)
                     .setWaitUntil(com.microsoft.playwright.options.WaitUntilState.DOMCONTENTLOADED);
             if (collectedUrl != null && config.getTaskMode() == BossTaskMode.LOCAL_APPLY) {
-                final Page currentDetail = detailPage;
-                Response fresh = currentDetail.waitForResponse(response -> response.url().contains("/wapi/zpgeek/job/detail.json")
-                        && "GET".equalsIgnoreCase(response.request().method()),new Page.WaitForResponseOptions().setTimeout(8_000),
-                        () -> currentDetail.navigate(detailUrl, navigateOptions));
-                if (!matchesLocalDetailJson(fresh.text(), deliveryId)) {
-                    bossService.rejectJob(deliveryId,"详情不符合当前筛选条件或缺少必要资料");
-                    progressCallback.accept("本地岗位已跳过，详情不符合条件或资料不足：" + job.getJobName(),0,0);
+                String fresh=BossLocalDetailReader.open(detailPage,detailUrl,deliveryId,shouldStopCallback);
+                if(shouldStopCallback!=null&&Boolean.TRUE.equals(shouldStopCallback.get()))return false;
+                boolean matchingProof=bossService.hasMatchingSearchProof(deliveryId,config);
+                if (fresh==null || !matchesLocalDetailJson(fresh,deliveryId,matchingProof)) {
+                    String reason="当前详情不符合筛选条件或资料不足；缺少职位类型依据时，请按当前条件重新搜索";
+                    bossService.rejectJob(deliveryId,reason);
+                    if(progressCallback!=null)progressCallback.accept("本地岗位已跳过："+reason+"：" + job.getJobName(),0,0);
                     return false;
                 }
             } else detailPage.navigate(detailUrl, navigateOptions);
@@ -1326,6 +1326,11 @@ public class Boss {
 
     /** 本地旧记录缺少筛选依据时，使用刚打开详情的真实字段复核；缺项不猜。 */
     boolean matchesLocalDetailJson(String body, String expectedId) {
+        return matchesLocalDetailJson(body,expectedId,false);
+    }
+
+    /** 相同搜索依据仅补足页面不展示的职位类型；其他字段始终按当前详情复核。 */
+    boolean matchesLocalDetailJson(String body, String expectedId,boolean matchingSearchProof) {
         try {
             JSONObject data=new JSONObject(body).optJSONObject("zpData");
             JSONObject info=data==null?null:data.optJSONObject("jobInfo");
@@ -1336,12 +1341,13 @@ public class Boss {
             candidate.setCompanyName(brand==null?"":brand.optString("brandName",""));candidate.setJobName(info.optString("jobName",""));
             candidate.setHrPosition(recruiter==null?"":recruiter.optString("title",""));candidate.setHrActiveStatus(recruiter==null?"":recruiter.optString("activeTimeDesc",""));
             if(jobRejection(candidate)!=null)return false;
-            if(Boolean.TRUE.equals(config.getFilterDeadHR())&&(recruiter==null||recruiter.optString("activeTimeDesc","").contains("年"))) return false;
+            if(Boolean.TRUE.equals(config.getFilterDeadHR())&&(recruiter==null||recruiter.optString("activeTimeDesc","").isBlank()||recruiter.optString("activeTimeDesc","").contains("年"))) return false;
+            if(blackRecruiters!=null&&!blackRecruiters.isEmpty()&&(recruiter==null||recruiter.optString("title","").isBlank()))return false;
             if(config.getJobType()!=null&&!config.getJobType().isBlank()&&!"0".equals(config.getJobType())) {
                 String type=info.optString("jobTypeName", info.optString("jobType",""));
                 var option=bossService.getOptionByTypeAndCode("jobType",type);
                 if(option!=null) type=option.getName();
-                if(!matchesLocalField("jobType",List.of(config.getJobType()),type)) return false;
+                if(!(type.isBlank()&&matchingSearchProof) && !matchesLocalField("jobType",List.of(config.getJobType()),type)) return false;
             }
             if(!matchesLocalField("experience",config.getExperience(),info.optString("experienceName",""))
                     ||!matchesLocalField("degree",config.getDegree(),info.optString("degreeName",""))

@@ -54,7 +54,7 @@ def main():
     process=None;log=None
     try:
         process,log=boot(3)
-        assert api('/api/app/status')[1]['version']=='2.2.1'
+        assert api('/api/app/status')[1]['version']=='2.2.2'
         # 必须从不含源码目录的实际EXE启动，验证页面和它引用的JS/CSS。
         assets_in_page=set()
         for path in ['/boss/','/boss','/boss.html','/index.html','/']:

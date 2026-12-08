@@ -33,6 +33,6 @@ module.exports = {
   // 其他自定义配置
   app: {
     name: 'BOSS Job Assistant',
-    version: '2.2.1',
+    version: '2.2.2',
   }
 }

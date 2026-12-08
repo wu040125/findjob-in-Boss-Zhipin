@@ -2,7 +2,7 @@ param(
     [string]$JavaHome=$env:JAVA_HOME,
     [string]$RuntimeHome,
     [string]$NodePath=(Get-Command node.exe -ErrorAction Stop).Source,
-    [string]$Version='2.2.1'
+    [string]$Version='2.2.2'
 )
 $ErrorActionPreference='Stop'
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))

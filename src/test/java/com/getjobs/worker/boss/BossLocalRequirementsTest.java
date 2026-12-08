@@ -27,5 +27,10 @@ class BossLocalRequirementsTest {
         assertFalse(boss.matchesLocalDetailJson(fixture.replace("应届毕业生","3-5年"),"job"));
         assertFalse(boss.matchesLocalDetailJson(fixture.replace("全职","兼职"),"job"));
         assertFalse(boss.matchesLocalDetailJson("{}","job"));
+        String noType=fixture.replace("\"jobTypeName\":\"全职\",", "");
+        assertFalse(boss.matchesLocalDetailJson(noType,"job"));
+        assertTrue(boss.matchesLocalDetailJson(noType,"job",true),"仅缺失类型可由相同搜索条件的依据补足");
+        assertFalse(boss.matchesLocalDetailJson(fixture.replace("全职","兼职"),"job",true));
+        assertFalse(boss.matchesLocalDetailJson(noType.replace("应届毕业生","3-5年"),"job",true));
     }
 }
